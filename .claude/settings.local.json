@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/jason/workspace/**)",
+      "Bash(npx --yes create-next-app@latest profitlab --ts --tailwind --app --eslint --src-dir=false --import-alias=\"@/*\" --use-npm --no-turbopack --yes)"
+    ]
+  }
+}
