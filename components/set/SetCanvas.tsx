@@ -11,6 +11,8 @@ import { NumberInput } from "@/components/ui/NumberInput";
 interface Tier {
   discount: number;
   gross: number;
+  vatExcluded: number;
+  fee: number;
   net: number;
   marginRate: number;
 }
@@ -162,7 +164,9 @@ export function SetCanvas(props: Props) {
               className="rounded-xl border border-neutral-200 bg-neutral-50 p-3"
             >
               <div className="text-xs font-medium text-neutral-500">{formatPct(t.discount)} 할인</div>
-              <div className="text-xs text-neutral-400">{formatKRW(t.gross)}</div>
+              <div className="text-xs text-neutral-400">
+                {formatKRW(t.gross)} → {formatKRW(t.vatExcluded)}
+              </div>
               <div className={`mt-1 text-lg font-bold ${pos ? "text-emerald-600" : "text-red-600"}`}>
                 {formatKRW(t.net)}
               </div>

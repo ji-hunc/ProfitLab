@@ -1,10 +1,14 @@
 /**
  * Profit calculation — pure functions only.
  * Money: integer KRW. Percentages: 0..1 decimals.
+ *
+ * VAT rule: Korean VAT is included in salePrice.
+ * vatExcluded = price - ROUND(price * 10/110, 0)
+ * Profit is always calculated from the VAT-excluded amount.
  */
 
 export interface ProfitInput {
-  /** sticker price (KRW, integer) */
+  /** sticker price (KRW, integer, VAT included) */
   salePrice: number;
   /** cost (KRW, integer) — for sets, sum of components */
   costPrice: number;
@@ -15,22 +19,34 @@ export interface ProfitInput {
 }
 
 export interface ProfitResult {
-  gross: number;        // discounted sale price (revenue)
-  fee: number;          // platform fee (KRW)
-  net: number;          // profit after cost & fee (KRW)
-  marginRate: number;   // net / gross, 0 if gross is 0
+  /** discounted sale price — what the customer pays (VAT included) */
+  gross: number;
+  /** VAT-excluded amount after discount — profit calculation base */
+  vatExcluded: number;
+  /** platform fee (KRW, calculated on vatExcluded) */
+  fee: number;
+  /** profit after VAT, cost & fee (KRW) */
+  net: number;
+  /** net / vatExcluded, 0 if vatExcluded is 0 */
+  marginRate: number;
 }
 
 const round = (n: number) => Math.round(n);
+
+/** Remove VAT from a KRW price: price - ROUND(price * 10/110, 0) */
+export function excludeVat(price: number): number {
+  return price - round(price * 10 / 110);
+}
 
 export function calcProfit(input: ProfitInput): ProfitResult {
   const discount = clamp01(input.discount ?? 0);
   const feeRate = clamp01(input.feeRate ?? 0);
   const gross = round(input.salePrice * (1 - discount));
-  const fee = round(gross * feeRate);
-  const net = gross - fee - input.costPrice;
-  const marginRate = gross === 0 ? 0 : net / gross;
-  return { gross, fee, net, marginRate };
+  const vatExcluded = excludeVat(gross);
+  const fee = round(vatExcluded * feeRate);
+  const net = vatExcluded - fee - input.costPrice;
+  const marginRate = vatExcluded === 0 ? 0 : net / vatExcluded;
+  return { gross, fee, vatExcluded, net, marginRate };
 }
 
 /** Compute profit at multiple discount rates (default 0/10/20/30%). */

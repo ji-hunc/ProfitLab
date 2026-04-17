@@ -8,6 +8,7 @@ import { useSimulatorStore } from "@/stores/useSimulatorStore";
 import { SetThumbCollage } from "./SetThumbCollage";
 import { DiscountSimulator } from "@/components/profit/DiscountSimulator";
 import { PlatformPicker } from "@/components/profit/PlatformPicker";
+import { excludeVat } from "@/lib/profit";
 import { formatKRW } from "@/lib/utils";
 import { Wand2 } from "lucide-react";
 
@@ -66,13 +67,17 @@ export function SetDetailClient({
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Stat label="총 원가">
                 <div className="text-2xl font-bold tracking-tight">${totalCostUsd.toFixed(2)}</div>
                 <div className="text-sm text-neutral-500">{formatKRW(totalCost)}</div>
               </Stat>
-              <Stat label="판매가">
+              <Stat label="판매가 (VAT 포함)">
                 <div className="text-2xl font-bold tracking-tight">{formatKRW(set.sale_price)}</div>
+              </Stat>
+              <Stat label="부가세 제외">
+                <div className="text-2xl font-bold tracking-tight">{formatKRW(excludeVat(set.sale_price))}</div>
+                <div className="text-sm text-neutral-500">프로핏 계산 기준</div>
               </Stat>
               <Stat label="구성 SKU">
                 <div className="text-2xl font-bold tracking-tight">{items.length.toLocaleString()}</div>
